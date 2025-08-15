@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>Study Materials</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; }
+        .row { border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+        .top { display:flex; justify-content:space-between; align-items:center; }
+        input, button { padding:8px; }
+    </style>
+</head>
+<body>
+<h1>Study Materials</h1>
+
+<div class="top">
+    <div>
+        <input id="q" placeholder="Search title/description"/>
+        <button onclick="load()">Search</button>
+        <button onclick="approvedOnly()">Approved Only</button>
+        <button onclick="load()">All</button>
+    </div>
+    <a href="/teacher.html">Teacher Upload →</a>
+</div>
+
+<div id="list"></div>
+
+<script>
+    async function load(params={}) {
+        const url = new URL('/api/materials', window.location.origin);
+        for (const [k,v] of Object.entries(params)) url.searchParams.set(k,v);
+        const res = await fetch(url);
+        const data = await res.json();
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        data.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'row';
+            div.innerHTML = `
+          <h3>${m.title} <small>(${m.subject})</small></h3>
+          <p>${m.description ?? ''}</p>
+          <p><b>Uploaded by:</b> ${m.uploadedBy ?? ''} | <b>Approved:</b> ${m.approved}</p>
+          <a href="/api/materials/${m.id}/download">Download</a>
+        `;
+            list.appendChild(div);
+        });
+    }
+    function approvedOnly(){ load({approved:true}); }
+    const q = document.getElementById('q');
+    document.querySelector('button').addEventListener('click', () => {
+        const value = q.value.trim();
+        if (value) load({q:value}); else load();
+    });
+    load();
+</script>
+</body>
+</html>

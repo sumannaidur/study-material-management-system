@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>Teacher Upload</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; }
+        label { display:block; margin-top:12px; }
+        input, textarea, button { width:100%; padding:8px; }
+        a { display:inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<h1>Upload Material</h1>
+
+<form id="form">
+    <label>Title <input name="title" required></label>
+    <label>Description <textarea name="description" rows="3"></textarea></label>
+    <label>Subject <input name="subject" required></label>
+    <label>Uploaded By <input name="uploadedBy" required></label>
+    <label>File <input type="file" name="file" required></label>
+    <button type="submit">Upload</button>
+</form>
+
+<div id="msg"></div>
+<a href="/">← Back to list</a>
+
+<script>
+    const form = document.getElementById('form');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const res = await fetch('/api/materials', { method:'POST', body: fd });
+        const msg = document.getElementById('msg');
+        if (res.ok) {
+            const data = await res.json();
+            msg.textContent = `Uploaded! ID = ${data.id}`;
+            form.reset();
+        } else {
+            msg.textContent = 'Upload failed';
+        }
+    });
+</script>
+</body>
+</html>
